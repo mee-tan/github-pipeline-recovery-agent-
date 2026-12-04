@@ -175,7 +175,7 @@ directly, so the demo signs a real run's payload exactly as GitHub would):
 ```bash
 export GITHUB_WEBHOOK_SECRET=demo-secret REVIEWER_TOKEN=demo-reviewer RECOVERY_FIX=1
 uvicorn app.api.main:app
-python scripts/send_test_webhook.py seed/logic-bug                  # in a second terminal
+python scripts/send_test_webhook.py seed/logic-bug                  # in a second terminal; wait ~40 s
 curl http://127.0.0.1:8000/recoveries/rec-<RUN_ID>-1
 curl -X POST http://127.0.0.1:8000/recoveries/rec-<RUN_ID>-1/decision \
      -H "X-Reviewer-Token: demo-reviewer" -H "Content-Type: application/json" \
@@ -322,7 +322,7 @@ First, LangGraph's core ideas were practised in small throwaway programs: state,
 
 These were built together for the deadline ([walkthrough](docs/stages_e_to_k.md)).
 
-- **LLM diagnosis (Stage E)** (`app/agents/llm_diagnosis.py`, `app/agents/model.py`, `app/prompts/diagnosis_v1.md`): Claude receives the evidence inside `<evidence id="E1">` tags with an explicit rule that evidence is data, never instructions. Its answer must be JSON matching the proposal's diagnosis schema, and every cited id must exist. A malformed answer gets one retry with the error explained; after that the agent stops safely. The agent's own rules then override the model: low confidence or an unsupported category never leads to a patch. Tests use a `FakeModel`, so they need no key and cost nothing. The rule-based diagnosis is kept as the benchmark baseline.
+- **LLM diagnosis (Stage E)** (`app/agents/llm_diagnosis.py`, `app/agents/model.py`, `app/prompts/diagnosis_v2.md`): Claude receives the evidence inside `<evidence id="E1">` tags with an explicit rule that evidence is data, never instructions. Its answer must be JSON matching the proposal's diagnosis schema, and every cited id must exist. A malformed answer gets one retry with the error explained; after that the agent stops safely. The agent's own rules then override the model: low confidence or an unsupported category never leads to a patch. Tests use a `FakeModel`, so they need no key and cost nothing. The rule-based diagnosis is kept as the benchmark baseline. Prompt v2 replaced v1 after a live run showed v1 wrongly refused lint fixes (see section 8).
 - **Patch generation (Stage G)** (`app/agents/patcher.py`): lint failures are fixed deterministically with `ruff check --fix`. Other supported failures ask the model for the corrected content of **one source file**; git then computes the diff, so the model never writes diff syntax.
 - **Patch policy (Stage G)** (`app/policy/patch_policy.py`): before anything runs a patch, it must change at most 3 files and 40 lines; must not touch tests, `.github/`, `pyproject.toml`, `.env` or secret-named files; and must not add binaries or symlinks, delete files or change permissions.
 - **Validation (Stage H)** (`app/sandbox/`): the patch is applied to a **fresh clone at the exact failing commit**, then `ruff check .` and `pytest` run with a time limit, an environment containing **no tokens or API keys**, and, on macOS, the **network blocked** by `sandbox-exec`. The clone is deleted afterwards.
@@ -334,7 +334,7 @@ These were built together for the deadline ([walkthrough](docs/stages_e_to_k.md)
 
 ## 7. Tests
 
-**About 180 tests**, all passing in CI.
+**About 185 tests**, all passing in CI.
 
 | Test file | Tests | What it covers |
 |---|---|---|
@@ -343,9 +343,9 @@ These were built together for the deadline ([walkthrough](docs/stages_e_to_k.md)
 | `tests/unit/test_redaction.py` | 23 | Every secret pattern, context kept, no false alarms on real logs |
 | `tests/unit/test_log_extract.py` | 25 | Parsing, first failed step, evidence content and size, merging, redaction, budget |
 | `tests/unit/test_graph.py` | 22 | Every path through the recovery graph ends in the right named state; diff evidence; patch policy |
-| `tests/unit/test_audit.py` | 3 | Audit ordering, SQL-injection safety, persistence |
+| `tests/unit/test_audit.py` | 4 | Audit ordering, SQL-injection safety, persistence, writes from many threads |
 | `tests/unit/test_github_client.py` | 30 | Requests, redirects, retries, input checks, step-label rebuilding, a recorded real API log |
-| `tests/unit/test_llm_diagnosis.py` | 15 | Prompt shape, evidence tags, retries, citation checks, policy overriding the model, the Anthropic adapter |
+| `tests/unit/test_llm_diagnosis.py` | 16 | Prompt shape, evidence tags, retries, citation checks, policy overriding the model, the Anthropic adapter |
 | `tests/unit/test_patch_policy.py` | 16 | Every patch rule |
 | `tests/unit/test_publish.py` | 4 | Draft PR into the failing branch, stale check, label failure, PR template and redaction |
 | `tests/unit/test_webhooks.py` | 11 | Signatures, filtering, duplicates, reviewer token |
@@ -375,6 +375,10 @@ Practice used throughout: **break it on purpose.** After each step, a rule was d
 | `No module named 'app'` for every test | A new terminal used Anaconda's Python, not the project's virtual environment | `source .venv/bin/activate`; check the prompt shows `(.venv)` |
 | Newer ruff reports syntax errors as `invalid-syntax:`, which no extractor pattern matched | Tool output formats change between versions | Added the pattern; found by running the new seeded case through the real tool |
 | Checking two seed branches in a row gave the wrong failure | Python reused a stale compiled file (same size, same second) | Validation always uses a fresh clone with compiled caches switched off |
+| The webhook recovery crashed at its first step (`SQLite objects created in a thread can only be used in that same thread`) | The server runs recoveries in a background thread; the audit log's connection was opened in another. Unit tests used a fake for the background work | Shared connection guarded by a lock; a new test writes from 20 threads. Only the live end-to-end run could catch it |
+| Claude diagnosed lint failures correctly (95% confidence) but refused to fix them | Prompt v1 required test output to show correct behaviour, but CI stops at Lint before tests run | Prompt v2 says what counts as evidence for each category; v1 kept; each diagnosis records its prompt version |
+| LangGraph warned "Deserializing unregistered type RecoveryStatus" | The status was saved as a custom Python type | Saved as plain text |
+| `._` files appeared next to every unzipped file | macOS stores hidden file information that way on the external (exFAT) drive | Deleted after each unzip; ignored in `.gitignore` |
 
 ---
 

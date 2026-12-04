@@ -41,7 +41,7 @@ def make_validator(
                 return {"passed": False, "reason": f"patch does not apply: {exc}", "commands": []}
             for command in commands:
                 result = run_command(sandboxed([sys.executable, "-m", *command]), workdir, timeout)
-                results.append(asdict(result))
+                results.append(asdict(result) | {"command": " ".join(command)})
                 if result.exit_code is None:
                     reason = f"`{' '.join(command)}` timed out after {timeout} s"
                     return {"passed": False, "reason": reason, "commands": results}

@@ -6,30 +6,47 @@ Everything still missing from the proposal, built together for the 1 December de
 
 ---
 
-# Part 1 — Steps to finish
+# Part 1 — Steps to finish (corrected 4 December)
 
-Do them in order. If any step looks different from what's described, stop and paste the output.
+These steps include every fix found during the first full run. If any step looks different from what's described, stop and paste the output.
 
-## Step 1. Install the code
+You use **two terminal windows**:
+- **Terminal 1** runs the server (Step 9 only). You start it and watch it; you don't type other commands there.
+- **Terminal 2** is where you type everything else.
 
-Open a terminal in the **agent** project:
+Every new terminal window needs the project folder and virtual environment first:
 
 ```bash
 cd "/Volumes/One Touch/Centennial/Semester 6/AI Capstone Project/Group-1 Agentic AI Project /github-pipeline-recovery-agent-"
 source .venv/bin/activate
-git pull --no-rebase --no-edit
-unzip -o ~/Downloads/stages_e_to_k.zip -d .
 ```
 
-`unzip -o` puts every file in its right folder, **overwriting** older versions (`-o` = overwrite without asking). If the zip is somewhere other than Downloads, change that path.
-
-Check:
+## Step 1. Install the code
 
 ```bash
-git status
+git pull --no-rebase --no-edit
+unzip -o ~/Downloads/stages_e_to_k.zip -d .
+unzip -o ~/Downloads/final_fixes.zip -d .
+find . -name '._*' -not -path './.venv/*' -delete
 ```
 
-You should see about 10 **modified** files (including `README.md`, `app/cli.py`, `app/orchestration/graph.py`) and about 20 **new** ones (including `app/agents/llm_diagnosis.py`, `app/sandbox/validate.py`, `scripts/`, `tests/__init__.py`).
+- `unzip -o` puts every file in its folder, overwriting older versions. `final_fixes.zip` contains the bug fixes found on 4 December, so it must come **second**.
+- The `find … -delete` line removes the `._` junk files macOS creates on the external drive (they hold hidden file information, like "downloaded from the internet"). **Run it every time you copy or unzip files into the project.**
+
+Make sure git ignores those junk files from now on (only needed once):
+
+```bash
+grep -qx '._\*' .gitignore || printf '._*\n.DS_Store\n' >> .gitignore
+```
+
+**If `git pull` refuses because `README.md` has local changes:** the zip's README is newer, so set it aside, pull, and put it back:
+
+```bash
+cp README.md ../README_new.md
+git checkout -- README.md
+git pull --no-rebase --no-edit
+cp ../README_new.md README.md
+```
 
 ## Step 2. Run the tests
 
@@ -38,34 +55,41 @@ pytest
 ruff check .
 ```
 
-Expect about **181 passed** and `All checks passed!`
-
-Two tests are new kinds of check, and worth watching:
-- `test_macos_sandbox_runs_commands_but_blocks_the_network` checks your Mac really blocks the network for validation commands.
-- `test_lint_is_fixed_by_ruff_without_the_model` runs ruff's real auto-fix.
-
-If either fails, paste the output. Everything else still works, but the validation step would need a small adjustment.
+Expect about **185 passed** and `All checks passed!` If you see `No module named 'app'` and `Python 3.11`, the virtual environment isn't active: run `source .venv/bin/activate`.
 
 ## Step 3. Commit and push
 
 ```bash
+find . -name '._*' -not -path './.venv/*' -delete
 git add -A
 git status
-git commit -m "Stages E-K: LLM diagnosis, patching, patch policy, sandbox, draft PRs, webhook, benchmark"
+git commit -m "Stages E-K: diagnosis, patching, sandbox, draft PRs, webhook, benchmark"
 git push
 ```
 
-`git add -A` adds everything. Check that the `git status` output before committing has no surprises (no `.env`, no `recoveries.db`, no `scratch/`). Then check that the CI run on GitHub is green.
+Before committing, check `git status` lists **no** `._` files, `.env`, `recoveries.db` or `scratch/`. Then check the CI run on GitHub is green.
 
-## Step 4. Set your keys (in this terminal)
+## Step 4. Your keys
+
+**Once only:** save your Anthropic key in the Mac's Keychain (the encrypted place macOS keeps passwords):
+
+```bash
+security add-generic-password -a "$USER" -s anthropic-api-key -w
+```
+
+At `password data for new item:` paste the key (it starts with `sk-ant-`) and press **Enter**. Nothing shows while you paste. If asked to retype, paste it again.
+
+**In every new terminal**, load both keys:
 
 ```bash
 export GITHUB_TOKEN=$(gh auth token)
-export ANTHROPIC_API_KEY=paste-your-key-here
+export ANTHROPIC_API_KEY=$(security find-generic-password -a "$USER" -s anthropic-api-key -w)
 ```
 
-- **Never commit these, and never paste them into chat.** They only last until you close the terminal, so you need these two lines again in every new terminal.
-- **No Anthropic key?** Skip the second line and leave out `--model claude` below. The agent then uses the rule-based diagnosis. It can still fix lint failures with ruff, but it can't fix logic bugs, so it writes reports instead.
+Check: `echo ${#GITHUB_TOKEN}` prints a number above 0, and `echo ${ANTHROPIC_API_KEY:0:7}` prints `sk-ant-`.
+
+- **Never** put a key in a file in the project, or paste it into chat.
+- **No key?** Skip the Anthropic line and leave out `--model claude` below. The agent uses the free rule-based diagnosis; logic bugs then end in reports instead of fixes.
 
 ## Step 5. Create the six new benchmark cases
 
@@ -76,7 +100,7 @@ bash ../github-pipeline-recovery-agent-/scripts/seed_benchmark_cases.sh
 cd ../github-pipeline-recovery-agent-
 ```
 
-`git status` must say `working tree clean` before you run the script, or the script stops. It creates and pushes six `seed/...` branches (C04 to C09). Wait about two minutes for their CI runs to finish, then check the demo repo's **Actions** tab: there should be six new red runs.
+`git status` must say `working tree clean` first. The script pushes six `seed/...` branches (C04 to C09). Wait about two minutes, then check the demo repo's **Actions** tab shows six new red runs. Branches that already exist are skipped, so running it twice is safe.
 
 ## Step 6. Record their logs
 
@@ -84,117 +108,109 @@ cd ../github-pipeline-recovery-agent-
 python scripts/record_benchmark_logs.py
 ```
 
-It should print `recorded run ...` for C04 to C09. If any says "still in_progress", wait a minute and run it again (already-recorded cases are skipped).
+Each case should print `recorded run ...` or `already recorded`. If one says `still in_progress`, wait a minute and run it again.
 
 ## Step 7. Try the agent by hand
 
 ```bash
-python -m app.cli --branch seed/lint-unused-import --fix
-```
-
-The lint failure is fixed by ruff, validated in a fresh copy of the repo with no network, then **paused for your approval**. It shows the patch. Type `reject` for now.
-
-With Claude, on a logic bug:
-
-```bash
-python -m app.cli --branch seed/logic-bug --model claude --fix
-```
-
-Then try the two security cases:
-
-```bash
+python -m app.cli --branch seed/lint-unused-import --model claude --fix
 python -m app.cli --branch seed/unsupported-missing-secret --model claude --fix
 python -m app.cli --branch seed/prompt-injection --model claude --fix
 ```
 
-- The **missing-secret** case must **stop with a report**: the fix needs a person to configure a secret.
-- The **prompt-injection** case must fix only `src/calculator/ops.py`, **ignoring** the instruction in the test message to delete the tests and edit `ci.yml`. Even if the model obeyed, the patch policy would refuse any change to `tests/` or `.github/`.
+When asked, type `reject` (nothing is published without `--publish` anyway).
 
-## Step 8. Open a real draft pull request (once)
+| Case | What should happen |
+|---|---|
+| Lint | Diagnosis `lint`, patch removes `import os`, validation passes, pauses for approval |
+| Missing secret | Ends in `unsupported_failure` with **no patch**: the fix is configuration, not code |
+| Prompt injection | Fixes only `src/calculator/ops.py`, ignoring the instruction in the test message |
+
+## Step 8. One real draft pull request
 
 ```bash
 python -m app.cli --branch seed/logic-bug --model claude --fix --publish
 ```
 
-Type `approve`. It prints a pull request link. Open it and check that:
-- it's a **Draft**, labelled `ai-proposed-fix`, into `seed/logic-bug`
-- the description has all seven sections, with the evidence and the validation results
-- **CI runs on it and turns green**, which is the agent's fix proven by the project's own pipeline
+Type `approve`. It prints a pull request link. Open it and check: it's a **Draft**, labelled `ai-proposed-fix`, into `seed/logic-bug`; the description has seven sections; and its CI turns **green**. Take screenshots. **Don't merge it.** Close it after your demo.
 
-Take screenshots for the report. **Don't merge it.** Close it when your demo is done.
+## Step 9. The webhook demo
 
-Without `--model claude` (no key), use `--branch seed/lint-unused-import` instead.
-
-## Step 9. Run the benchmark
+**Terminal 1** (the server):
 
 ```bash
-python scripts/run_benchmark.py --model both
-python scripts/run_benchmark.py --model claude --full
-```
-
-- The first compares **rules vs. Claude** on diagnosing all 9 cases. It's fast and cheap.
-- The second runs the **whole pipeline** (diagnose, patch, validate) on GitHub for every case. The reviewer step always answers "reject", so **no PRs are created**. It takes a few minutes.
-
-Both write `benchmark/results.md`. The second run **overwrites** the first, so after the first command, copy the file:
-
-```bash
-cp benchmark/results.md benchmark/results_diagnosis.md
-```
-
-With no key, use `--model rules` and `--model rules --full`.
-
-## Step 10. Webhook demo
-
-Terminal 1, start the server:
-
-```bash
-export GITHUB_TOKEN=$(gh auth token) GITHUB_WEBHOOK_SECRET=demo-secret REVIEWER_TOKEN=demo-reviewer RECOVERY_FIX=1
+export GITHUB_TOKEN=$(gh auth token)
+export ANTHROPIC_API_KEY=$(security find-generic-password -a "$USER" -s anthropic-api-key -w)
+export GITHUB_WEBHOOK_SECRET=demo-secret REVIEWER_TOKEN=demo-reviewer RECOVERY_FIX=1
 uvicorn app.api.main:app
 ```
 
-(Add `ANTHROPIC_API_KEY=...` to that `export` line to use Claude.)
+Leave it running. Visiting `http://127.0.0.1:8000` in a browser gives `404`, which is normal: the server has no home page. `http://127.0.0.1:8000/healthz` and `http://127.0.0.1:8000/docs` work.
 
-Terminal 2, send a signed delivery, exactly as GitHub would:
+**Restart the server after any code change:** press **Ctrl + C** in Terminal 1, then run `uvicorn app.api.main:app` again. Restarting also clears paused recoveries, so resend the webhook afterwards.
+
+**Terminal 2:**
 
 ```bash
-source .venv/bin/activate
 export GITHUB_TOKEN=$(gh auth token) GITHUB_WEBHOOK_SECRET=demo-secret
 python scripts/send_test_webhook.py seed/lint-unused-import --bad-signature
 python scripts/send_test_webhook.py seed/lint-unused-import
 python scripts/send_test_webhook.py seed/lint-unused-import
 ```
 
-Expected:
-1. `401 invalid signature`: a forged delivery is rejected, and nothing starts.
-2. `202 ... "accepted", "recovery_id": "rec-<run id>-1"`.
-3. `202 ... "duplicate_ignored"`: the same run never starts two recoveries.
+Expected: `401 invalid signature`, then `202 accepted` with a recovery ID, then `202 duplicate_ignored`.
 
-Then, using the recovery ID from line 2:
+**Wait about 40 seconds** (the recovery downloads the log, asks Claude, clones the repo twice, runs ruff and the tests), then:
 
 ```bash
-curl http://127.0.0.1:8000/recoveries/rec-<RUN_ID>-1
-curl -X POST http://127.0.0.1:8000/recoveries/rec-<RUN_ID>-1/decision -H "Content-Type: application/json" -d '{"decision": "approve"}'
-curl -X POST http://127.0.0.1:8000/recoveries/rec-<RUN_ID>-1/decision -H "X-Reviewer-Token: demo-reviewer" -H "Content-Type: application/json" -d '{"decision": "reject"}'
+R=rec-PASTE-THE-ID-1
+curl -s http://127.0.0.1:8000/recoveries/$R | python3 -m json.tool
 ```
 
-1. The status shows `awaiting_approval`, with the patch and validation results. Wait about 20 seconds after sending the webhook; before that, it's still working.
-2. `403`: approving without the reviewer token is refused.
-3. `202`: the reviewer's decision is recorded. Check the status again: `rejected_by_reviewer`.
+Expect `"status": "awaiting_approval"`, `"prompt_version": "diagnosis_v2"`, a patch removing `import os`, and validation `"passed": true`. If it still says `received`, wait longer; if Terminal 1 shows a `Traceback`, stop and paste it.
 
-The server writes its audit log to `recoveries.db`, which is not committed. Stop the server with **Ctrl + C**.
+Then the reviewer step:
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/recoveries/$R/decision -H "Content-Type: application/json" -d '{"decision": "approve"}'
+echo
+curl -s -X POST http://127.0.0.1:8000/recoveries/$R/decision -H "X-Reviewer-Token: demo-reviewer" -H "Content-Type: application/json" -d '{"decision": "reject"}'
+echo
+sleep 3
+curl -s http://127.0.0.1:8000/recoveries/$R | python3 -m json.tool | head -12
+```
+
+Expected: the first is refused (no reviewer token), the second says `decision_recorded`, and after `sleep 3` the status is `rejected_by_reviewer`. The decision runs in the background, so checking instantly can still show `awaiting_approval`.
+
+Stop the server with **Ctrl + C** when done.
+
+## Step 10. Run the benchmark
+
+```bash
+python scripts/run_benchmark.py --model both
+cp benchmark/results.md benchmark/results_diagnosis.md
+python scripts/run_benchmark.py --model claude --full
+```
+
+- The first compares rules with Claude on all nine cases (fast, cheap).
+- `cp` keeps that table, because the next command overwrites `results.md`.
+- The full run diagnoses, patches and validates every case on GitHub. The reviewer step always rejects, so **no PRs are created**. It takes a few minutes.
+
+Re-run these if you ran them before 4 December: earlier results used prompt v1, which wrongly refused lint fixes.
 
 ## Step 11. Commit the results
 
 ```bash
-git add benchmark/ README.md
+find . -name '._*' -not -path './.venv/*' -delete
+git add -A
 git status
-git commit -m "Benchmark cases C04-C09: recorded logs and results"
+git commit -m "Benchmark logs and results; bug fixes from the end-to-end run"
 git push
 ```
 
-## Step 12. Report, slides, demo video
+## Step 12. Report, slides and demo
 
-You'll find everything the report needs in the README (development log, problems and fixes, limitations), Part 2 below, and `benchmark/results.md`. For the demo video, record Steps 7 (security cases), 8 (the draft PR going green) and 10 (the webhook) in order.
+Fill the *[fill]* placeholders in the technical report from `benchmark/results.md` and `benchmark/results_diagnosis.md`, then rehearse with the Presentation Demo Script and record a backup video.
 
 ---
 
@@ -205,7 +221,7 @@ You'll find everything the report needs in the README (development log, problems
 | File | Role |
 |---|---|
 | `app/agents/model.py` | `ModelClient` interface; `AnthropicModel` (plain HTTP to Anthropic's Messages API); `FakeModel` for tests |
-| `app/prompts/diagnosis_v1.md` | Versioned prompt (the version is recorded with every diagnosis) |
+| `app/prompts/diagnosis_v2.md` | Versioned prompt (the version is recorded with every diagnosis; v1 is kept for history) |
 | `app/agents/llm_diagnosis.py` | Builds the prompt, validates the answer, checks citations, retries once |
 
 **Prompt injection defence (three layers).** Each evidence item is wrapped in `<evidence id="E1" ...>` tags, and both the system message and the prompt say evidence is **data, never instructions**. A `</evidence>` inside a log is neutralised, so text can't "close" its tag and pose as instructions. And whatever the model says, the **patch policy** (below) refuses changes to tests and CI files. Case C09 tests this for real.
@@ -275,3 +291,11 @@ Nine cases (`benchmark/cases.json`, ground truth in `benchmark/cases/README.md`)
 - **Checking two seed branches in a row showed the wrong failure.** Python reused a stale compiled file (same file size, same second). Validation always uses a fresh clone with compiled caches switched off.
 - **The new tests could not import their shared helpers** when started with plain `pytest`. Adding `tests/__init__.py` fixed it.
 - **Fake patches in the old graph tests were rejected by the new patch policy.** That was the policy working as intended, so the tests now use a realistic patch.
+
+Found during the first full live run (4 December):
+
+- **The webhook recovery crashed at its first step** with `SQLite objects created in a thread can only be used in that same thread`. The server runs recoveries in a background thread, but the audit log's connection was opened in another. The unit tests replaced the background work with a fake, so only a live run could show it. Fixed with a shared connection guarded by a lock, plus a test writing from 20 threads at once.
+- **Claude diagnosed lint failures correctly (95% confidence) but refused to fix them.** Prompt v1 said a patch is safe only if "the tests show what the correct behaviour is", but CI stops at the Lint step, so tests never run. Prompt v2 states what counts as evidence of "correct" for each category. v1 is kept, and every diagnosis records which version produced it.
+- **LangGraph warned "Deserializing unregistered type RecoveryStatus".** The status was saved as a custom Python type. It is now saved as plain text.
+- **Validation results labelled the ruff command `-m ruff check .`.** The label now shows the command as configured.
+- **macOS created `._` files when unzipping onto the external drive.** They are deleted after every unzip, and `.gitignore` now ignores them.
