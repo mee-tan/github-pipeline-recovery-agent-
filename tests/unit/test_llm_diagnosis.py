@@ -47,7 +47,7 @@ def test_a_valid_answer_is_accepted():
     assert result["failure_category"] == "unit_test"
     assert result["safe_to_attempt_patch"] is True
     assert result["diagnosed_by"] == "llm:fake-model"
-    assert result["prompt_version"] == "diagnosis_v1"
+    assert result["prompt_version"] == "diagnosis_v2"
 
 
 def test_json_wrapped_in_a_code_block_is_accepted():
@@ -158,3 +158,10 @@ def test_anthropic_errors_become_model_errors():
     model = AnthropicModel("k", http=httpx.Client(transport=httpx.MockTransport(handler)))
     with pytest.raises(ModelError):
         model.complete("s", "p")
+
+
+def test_v2_prompt_lets_lint_be_fixed_without_test_output():
+    extract, bundle = bundle_from("lint_unused_import")
+    prompt = build_prompt(extract, bundle)
+    assert "the tests do not need to have run" in prompt
+    assert "Failed step: Lint" in prompt

@@ -27,3 +27,19 @@ def test_file_database_survives_reopening(tmp_path):
     path = str(tmp_path / "audit.db")
     AuditLog(path).record("rec-1", "collect_evidence", "collecting_evidence")
     assert len(AuditLog(path).rows("rec-1")) == 1
+
+
+def test_rows_can_be_written_from_other_threads():
+    # The webhook server runs recoveries in background threads (a real bug, found in the demo).
+    import threading
+
+    log = AuditLog()
+    threads = [
+        threading.Thread(target=log.record, args=("rec-1", f"node-{i}", "diagnosing"))
+        for i in range(20)
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert len(log.rows("rec-1")) == 20

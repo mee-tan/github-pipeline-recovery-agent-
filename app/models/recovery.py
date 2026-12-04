@@ -80,7 +80,7 @@ def initial_state(
         run_id=run_id,
         head_sha=head_sha,
         branch=branch,
-        status=RecoveryStatus.RECEIVED,
+        status=RecoveryStatus.RECEIVED.value,  # plain text, like every saved status
         stop_reason=None,
         history=[],
         evidence=None,

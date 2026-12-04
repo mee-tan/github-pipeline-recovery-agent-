@@ -284,6 +284,9 @@ def _wrap(name: str, fn: NodeFn, deps: Dependencies, catch_errors: bool = True):
             # that LangGraph must receive, so this node must not catch exceptions.
             update = fn(state, deps)
         update["history"] = [name]
+        if "status" in update:
+            # Save the status as plain text, so LangGraph's checkpointer stores it cleanly.
+            update["status"] = str(update["status"])
         if deps.audit is not None:
             deps.audit.record(
                 state["recovery_id"],

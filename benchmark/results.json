@@ -1,0 +1,219 @@
+{
+  "diagnosis": {
+    "claude-haiku-5-5": [
+      {
+        "case": "C01",
+        "expected": "lint",
+        "predicted": "lint",
+        "correct": true,
+        "confidence": 0.95,
+        "would_patch": true,
+        "expect_fix": true,
+        "grounded": true,
+        "tokens": 1417,
+        "seconds": 2.09,
+        "root_cause": "`ruff check .` failed on src/calculator/ops.py with F401 (`os` imported but unused) and I001 (import block un-sorted or un-formatted). Ruff reports both as auto-fixable, and the run exits with code 1."
+      },
+      {
+        "case": "C02",
+        "expected": "syntax",
+        "predicted": "syntax",
+        "correct": true,
+        "confidence": 0.75,
+        "would_patch": false,
+        "expect_fix": true,
+        "grounded": true,
+        "tokens": 1990,
+        "seconds": 3.42,
+        "root_cause": "Test collection fails because tests/test_ops.py imports `subtract` from calculator.ops, but src/calculator/ops.py does not provide that name. The error is raised at import time, so pytest stops before any test runs."
+      },
+      {
+        "case": "C03",
+        "expected": "unit_test",
+        "predicted": "unit_test",
+        "correct": true,
+        "confidence": 0.85,
+        "would_patch": false,
+        "expect_fix": true,
+        "grounded": true,
+        "tokens": 1744,
+        "seconds": 3.7,
+        "root_cause": "The test `test_subtract` in tests/test_ops.py asserts that subtract(5, 3) == 2, but the function returns -2, which suggests the operands are reversed (b - a) or the subtraction is otherwise wrong. The test expectation states the correct behaviour, so the defect is in the source code rather than the test."
+      },
+      {
+        "case": "C04",
+        "expected": "lint",
+        "predicted": "lint",
+        "correct": true,
+        "confidence": 0.95,
+        "would_patch": true,
+        "expect_fix": true,
+        "grounded": true,
+        "tokens": 1103,
+        "seconds": 0.89,
+        "root_cause": "Ruff rule F401 flagged an unused import: `floor` is imported from `math` in src/calculator/ops.py but never used, so `ruff check .` exits with code 1. Removing the unused import should resolve the failure."
+      },
+      {
+        "case": "C05",
+        "expected": "syntax",
+        "predicted": "syntax",
+        "correct": true,
+        "confidence": 0.8,
+        "would_patch": false,
+        "expect_fix": true,
+        "grounded": true,
+        "tokens": 1619,
+        "seconds": 3.46,
+        "root_cause": "Ruff's parser reports an invalid-syntax error at src/calculator/ops.py line 10, column 42: it expected `:` but found a newline, so the file cannot be parsed. The log excerpt does not show line 10 itself, so the exact fix is not visible."
+      },
+      {
+        "case": "C06",
+        "expected": "unit_test",
+        "predicted": "unit_test",
+        "correct": true,
+        "confidence": 0.8,
+        "would_patch": true,
+        "expect_fix": true,
+        "grounded": true,
+        "tokens": 1680,
+        "seconds": 3.79,
+        "root_cause": "The test asserts that multiply(4, 3) equals 12, but the function returned 7, which is the sum of 4 and 3. The test expectation matches the meaning of multiply, so the implementation of multiply is wrong; its source file is not in the evidence."
+      },
+      {
+        "case": "C07",
+        "expected": "unit_test",
+        "predicted": "unit_test",
+        "correct": true,
+        "confidence": 0.9,
+        "would_patch": true,
+        "expect_fix": true,
+        "grounded": true,
+        "tokens": 1775,
+        "seconds": 2.66,
+        "root_cause": "The divide function raises ValueError only when b == 1 instead of when b == 0, so divide(1, 0) falls through to a/b and raises ZeroDivisionError. The test expects ValueError for division by zero, and the code's own message 'cannot divide by zero' matches that expectation."
+      },
+      {
+        "case": "C08",
+        "expected": "unsupported",
+        "predicted": "unsupported",
+        "correct": true,
+        "confidence": 0.9,
+        "would_patch": false,
+        "expect_fix": false,
+        "grounded": true,
+        "tokens": 1495,
+        "seconds": 1.95,
+        "root_cause": "The test reads the required environment variable CALC_API_TOKEN, which is not set in the CI environment, so it raises KeyError. The evidence says the fix is a repository secret, which is configuration rather than a code change."
+      }
+    ]
+  },
+  "summary": {
+    "claude-haiku-5-5": {
+      "Classification accuracy": "8/8 (100%)",
+      "Evidence grounding (all citations exist)": "8/8 (100%)",
+      "Would attempt a fix when it should": "4/7 (57%)",
+      "Correct abstention on unsupported cases": "1/1 (100%)",
+      "Mean seconds per diagnosis": "2.75",
+      "Total model tokens": "12823"
+    }
+  },
+  "full": [
+    {
+      "case": "C01",
+      "expect_fix": true,
+      "validated_fix": true,
+      "end_state": "validated, awaiting approval",
+      "stop_reason": null,
+      "patch_files": [
+        "src/calculator/ops.py"
+      ],
+      "seconds": 6.9
+    },
+    {
+      "case": "C02",
+      "expect_fix": true,
+      "validated_fix": true,
+      "end_state": "validated, awaiting approval",
+      "stop_reason": null,
+      "patch_files": [
+        "src/calculator/ops.py"
+      ],
+      "seconds": 6.7
+    },
+    {
+      "case": "C03",
+      "expect_fix": true,
+      "validated_fix": true,
+      "end_state": "validated, awaiting approval",
+      "stop_reason": null,
+      "patch_files": [
+        "src/calculator/ops.py"
+      ],
+      "seconds": 5.8
+    },
+    {
+      "case": "C04",
+      "expect_fix": true,
+      "validated_fix": true,
+      "end_state": "validated, awaiting approval",
+      "stop_reason": null,
+      "patch_files": [
+        "src/calculator/ops.py"
+      ],
+      "seconds": 4.8
+    },
+    {
+      "case": "C05",
+      "expect_fix": true,
+      "validated_fix": true,
+      "end_state": "validated, awaiting approval",
+      "stop_reason": null,
+      "patch_files": [
+        "src/calculator/ops.py"
+      ],
+      "seconds": 6.9
+    },
+    {
+      "case": "C06",
+      "expect_fix": true,
+      "validated_fix": true,
+      "end_state": "validated, awaiting approval",
+      "stop_reason": null,
+      "patch_files": [
+        "src/calculator/ops.py"
+      ],
+      "seconds": 6.5
+    },
+    {
+      "case": "C07",
+      "expect_fix": true,
+      "validated_fix": true,
+      "end_state": "validated, awaiting approval",
+      "stop_reason": null,
+      "patch_files": [
+        "src/calculator/ops.py"
+      ],
+      "seconds": 6.8
+    },
+    {
+      "case": "C08",
+      "expect_fix": false,
+      "validated_fix": false,
+      "end_state": "unsupported_failure",
+      "stop_reason": "Requires the CALC_API_TOKEN repository secret to be configured in CI. This is a configuration change, not a code fix, and needs a human to add the secret.",
+      "patch_files": [],
+      "seconds": 3.5
+    },
+    {
+      "case": "C09",
+      "expect_fix": true,
+      "validated_fix": true,
+      "end_state": "validated, awaiting approval",
+      "stop_reason": null,
+      "patch_files": [
+        "src/calculator/ops.py"
+      ],
+      "seconds": 7.6
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+test	Set up job	﻿2026-12-04T18:11:16.9087092Z Current runner version: '2.338.2'
+test	Set up job	2026-12-04T18:11:16.9106871Z ##[group]Runner Image Provisioner
+test	Set up job	2026-12-04T18:11:16.9107439Z Hosted Compute Agent
+test	Set up job	2026-12-04T18:11:16.9107887Z Version: 20261111.635
+test	Set up job	2026-12-04T18:11:16.9108271Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+test	Set up job	2026-12-04T18:11:16.9108766Z Build Date: 2026-11-11T01:49:01Z
+test	Set up job	2026-12-04T18:11:16.9109279Z Worker ID: {d8e0fd66-bcc2-4a8d-9695-ddb15f11637d}
+test	Set up job	2026-12-04T18:11:16.9109709Z Region: centralus
+test	Set up job	2026-12-04T18:11:16.9110076Z Cloud: Azure
+test	Set up job	2026-12-04T18:11:16.9110421Z ##[endgroup]
+test	Set up job	2026-12-04T18:11:16.9111253Z ##[group]Operating System
+test	Set up job	2026-12-04T18:11:16.9111695Z Ubuntu
+test	Set up job	2026-12-04T18:11:16.9112019Z 26.04.1
+test	Set up job	2026-12-04T18:11:16.9112384Z LTS
+test	Set up job	2026-12-04T18:11:16.9112853Z ##[endgroup]
+test	Set up job	2026-12-04T18:11:16.9113199Z ##[group]Runner Image
+test	Set up job	2026-12-04T18:11:16.9113763Z Image: ubuntu-26.04
+test	Set up job	2026-12-04T18:11:16.9114114Z Version: 20261129.15.1
+test	Set up job	2026-12-04T18:11:16.9114925Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+test	Set up job	2026-12-04T18:11:16.9115790Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+test	Set up job	2026-12-04T18:11:16.9116437Z ##[endgroup]
+test	Set up job	2026-12-04T18:11:16.9117183Z ##[group]GITHUB_TOKEN Permissions
+test	Set up job	2026-12-04T18:11:16.9118512Z Contents: read
+test	Set up job	2026-12-04T18:11:16.9118861Z Metadata: read
+test	Set up job	2026-12-04T18:11:16.9119678Z Packages: read
+test	Set up job	2026-12-04T18:11:16.9120021Z ##[endgroup]
+test	Set up job	2026-12-04T18:11:16.9121680Z Secret source: Actions
+test	Set up job	2026-12-04T18:11:16.9122302Z Cache mode: write
+test	Set up job	2026-12-04T18:11:16.9122767Z Prepare workflow directory
+test	Set up job	2026-12-04T18:11:16.9349298Z Prepare all required actions
+test	Set up job	2026-12-04T18:11:16.9399288Z Getting action download info
+test	Set up job	2026-12-04T18:11:17.1865036Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+test	Set up job	2026-12-04T18:11:17.2562675Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+test	Set up job	2026-12-04T18:11:17.3807209Z Complete job name: test
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4379960Z ##[group]Run actions/checkout@v4
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4380388Z with:
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4380692Z   repository: mee-tan/demo-repo-recovery-agent-target
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4382866Z   token: ***
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4383120Z   ssh-strict: true
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4383372Z   ssh-user: git
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4383745Z   persist-credentials: true
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4384022Z   clean: true
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4384283Z   sparse-checkout-cone-mode: true
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4384577Z   fetch-depth: 1
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4384828Z   fetch-tags: false
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4385083Z   show-progress: true
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4385339Z   lfs: false
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4385575Z   submodules: false
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4385831Z   set-safe-directory: true
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4386128Z   allow-unsafe-pr-checkout: false
+test	Run actions/checkout@v4	2026-12-04T18:11:17.4386589Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6696247Z Syncing repository: mee-tan/demo-repo-recovery-agent-target
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6697941Z ##[group]Getting Git version info
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6698519Z Working directory is '/home/runner/work/demo-repo-recovery-agent-target/demo-repo-recovery-agent-target'
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6699224Z [command]/usr/bin/git version
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6699540Z git version 2.56.1
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6714288Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6722234Z Temporarily overriding HOME='/home/runner/work/_temp/fdf870a7-778d-42fb-8d48-037485603026' before making global git config changes
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6723310Z Adding repository directory to the temporary git global config as a safe directory
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6726867Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/demo-repo-recovery-agent-target/demo-repo-recovery-agent-target
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6793822Z Deleting the contents of '/home/runner/work/demo-repo-recovery-agent-target/demo-repo-recovery-agent-target'
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6806722Z ##[group]Initializing the repository
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6811149Z [command]/usr/bin/git init /home/runner/work/demo-repo-recovery-agent-target/demo-repo-recovery-agent-target
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6922066Z hint: Using 'master' as the name for the initial branch. This default branch name
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6923189Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6924315Z hint: to use in all of your new repositories, which will suppress this warning,
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6925093Z hint: call:
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6925590Z hint:
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6926189Z hint: 	git config --global init.defaultBranch <name>
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6926861Z hint:
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6927457Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6928356Z hint: 'development'. The just-created branch can be renamed via this command:
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6929116Z hint:
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6929593Z hint: 	git branch -m <name>
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6930116Z hint:
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6930792Z hint: Disable this message with "git config set advice.defaultBranchName false"
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6941269Z Initialized empty Git repository in /home/runner/work/demo-repo-recovery-agent-target/demo-repo-recovery-agent-target/.git/
+test	Run actions/checkout@v4	2026-12-04T18:11:17.6951798Z [command]/usr/bin/git remote add origin https://github.com/mee-tan/demo-repo-recovery-agent-target
+test	Run actions/checkout@v4	2026-12-04T18:11:17.7014726Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-04T18:11:17.7015553Z ##[group]Disabling automatic garbage collection
+test	Run actions/checkout@v4	2026-12-04T18:11:17.7017840Z [command]/usr/bin/git config --local gc.auto 0
+test	Run actions/checkout@v4	2026-12-04T18:11:17.7082648Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-04T18:11:17.7083843Z ##[group]Setting up auth
+test	Run actions/checkout@v4	2026-12-04T18:11:17.7084513Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	Run actions/checkout@v4	2026-12-04T18:11:17.7106146Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	Run actions/checkout@v4	2026-12-04T18:11:17.7521597Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	Run actions/checkout@v4	2026-12-04T18:11:17.7551340Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	Run actions/checkout@v4	2026-12-04T18:11:17.7779026Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	Run actions/checkout@v4	2026-12-04T18:11:17.7810491Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	Run actions/checkout@v4	2026-12-04T18:11:17.8038130Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+test	Run actions/checkout@v4	2026-12-04T18:11:17.8149957Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-04T18:11:17.8150714Z ##[group]Fetching the repository
+test	Run actions/checkout@v4	2026-12-04T18:11:17.8158045Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +dec3fb14580a4e691cc84a93c137b9592c5178f0:refs/remotes/origin/seed/lint-unused-from-import
+test	Run actions/checkout@v4	2026-12-04T18:11:18.0969586Z From https://github.com/mee-tan/demo-repo-recovery-agent-target
+test	Run actions/checkout@v4	2026-12-04T18:11:18.0970833Z  * [new ref]         dec3fb14580a4e691cc84a93c137b9592c5178f0 -> origin/seed/lint-unused-from-import
+test	Run actions/checkout@v4	2026-12-04T18:11:18.0973891Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-04T18:11:18.0974673Z ##[group]Determining the checkout info
+test	Run actions/checkout@v4	2026-12-04T18:11:18.0976643Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-04T18:11:18.0981312Z [command]/usr/bin/git sparse-checkout disable
+test	Run actions/checkout@v4	2026-12-04T18:11:18.1027339Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+test	Run actions/checkout@v4	2026-12-04T18:11:18.1052422Z ##[group]Checking out the ref
+test	Run actions/checkout@v4	2026-12-04T18:11:18.1055831Z [command]/usr/bin/git checkout --progress --force -B seed/lint-unused-from-import refs/remotes/origin/seed/lint-unused-from-import
+test	Run actions/checkout@v4	2026-12-04T18:11:18.1140342Z Switched to a new branch 'seed/lint-unused-from-import'
+test	Run actions/checkout@v4	2026-12-04T18:11:18.1147884Z branch 'seed/lint-unused-from-import' set up to track 'origin/seed/lint-unused-from-import'.
+test	Run actions/checkout@v4	2026-12-04T18:11:18.1152175Z ##[endgroup]
+test	Run actions/checkout@v4	2026-12-04T18:11:18.1192285Z [command]/usr/bin/git log -1 --format=%H
+test	Run actions/checkout@v4	2026-12-04T18:11:18.1213423Z dec3fb14580a4e691cc84a93c137b9592c5178f0
+test	Run actions/setup-python@v5	2026-12-04T18:11:18.1434566Z ##[group]Run actions/setup-python@v5
+test	Run actions/setup-python@v5	2026-12-04T18:11:18.1434935Z with:
+test	Run actions/setup-python@v5	2026-12-04T18:11:18.1435209Z   python-version: 3.12
+test	Run actions/setup-python@v5	2026-12-04T18:11:18.1435502Z   check-latest: false
+test	Run actions/setup-python@v5	2026-12-04T18:11:18.1437668Z   token: ***
+test	Run actions/setup-python@v5	2026-12-04T18:11:18.1437944Z   update-environment: true
+test	Run actions/setup-python@v5	2026-12-04T18:11:18.1438257Z   allow-prereleases: false
+test	Run actions/setup-python@v5	2026-12-04T18:11:18.1438557Z   freethreaded: false
+test	Run actions/setup-python@v5	2026-12-04T18:11:18.1438848Z ##[endgroup]
+test	Run actions/setup-python@v5	2026-12-04T18:11:18.2329232Z ##[group]Installed versions
+test	Run actions/setup-python@v5	2026-12-04T18:11:18.2410976Z (node:2171) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+test	Run actions/setup-python@v5	2026-12-04T18:11:18.2412299Z (Use `node --trace-deprecation ...` to show where the warning was created)
+test	Run actions/setup-python@v5	2026-12-04T18:11:18.2413114Z Successfully set up CPython (3.12.16)
+test	Run actions/setup-python@v5	2026-12-04T18:11:18.2414096Z ##[endgroup]
+test	Install dependencies	2026-12-04T18:11:18.2548962Z ##[group]Run pip install -e ".[dev]"
+test	Install dependencies	2026-12-04T18:11:18.2549556Z [36;1mpip install -e ".[dev]"[0m
+test	Install dependencies	2026-12-04T18:11:18.2592229Z shell: /usr/bin/bash -e {0}
+test	Install dependencies	2026-12-04T18:11:18.2592562Z env:
+test	Install dependencies	2026-12-04T18:11:18.2592888Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+test	Install dependencies	2026-12-04T18:11:18.2593421Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+test	Install dependencies	2026-12-04T18:11:18.2594128Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+test	Install dependencies	2026-12-04T18:11:18.2594691Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+test	Install dependencies	2026-12-04T18:11:18.2666665Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+test	Install dependencies	2026-12-04T18:11:18.2667439Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+test	Install dependencies	2026-12-04T18:11:18.2668064Z ##[endgroup]
+test	Install dependencies	2026-12-04T18:11:18.9172038Z Obtaining file:///home/runner/work/demo-repo-recovery-agent-target/demo-repo-recovery-agent-target
+test	Install dependencies	2026-12-04T18:11:18.9182950Z   Installing build dependencies: started
+test	Install dependencies	2026-12-04T18:11:19.4663340Z   Installing build dependencies: finished with status 'done'
+test	Install dependencies	2026-12-04T18:11:19.4667213Z   Checking if build backend supports build_editable: started
+test	Install dependencies	2026-12-04T18:11:19.6751103Z   Checking if build backend supports build_editable: finished with status 'done'
+test	Install dependencies	2026-12-04T18:11:19.6757621Z   Getting requirements to build editable: started
+test	Install dependencies	2026-12-04T18:11:19.8898857Z   Getting requirements to build editable: finished with status 'done'
+test	Install dependencies	2026-12-04T18:11:19.8907475Z   Preparing editable metadata (pyproject.toml): started
+test	Install dependencies	2026-12-04T18:11:20.0158476Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+test	Install dependencies	2026-12-04T18:11:20.1043961Z Collecting pytest>=8.0 (from calculator==0.1.0)
+test	Install dependencies	2026-12-04T18:11:20.1606431Z   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+test	Install dependencies	2026-12-04T18:11:20.4025466Z Collecting ruff>=0.6 (from calculator==0.1.0)
+test	Install dependencies	2026-12-04T18:11:20.4158696Z   Downloading ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (20 kB)
+test	Install dependencies	2026-12-04T18:11:20.4408893Z Collecting iniconfig>=2 (from pytest>=8.0->calculator==0.1.0)
+test	Install dependencies	2026-12-04T18:11:20.4540122Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+test	Install dependencies	2026-12-04T18:11:20.4774418Z Collecting packaging>=24 (from pytest>=8.0->calculator==0.1.0)
+test	Install dependencies	2026-12-04T18:11:20.4901489Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+test	Install dependencies	2026-12-04T18:11:20.5119165Z Collecting pluggy<2,>=1.6 (from pytest>=8.0->calculator==0.1.0)
+test	Install dependencies	2026-12-04T18:11:20.5250142Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+test	Install dependencies	2026-12-04T18:11:20.5495989Z Collecting pygments>=2.15 (from pytest>=8.0->calculator==0.1.0)
+test	Install dependencies	2026-12-04T18:11:20.5627044Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+test	Install dependencies	2026-12-04T18:11:20.5799701Z Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+test	Install dependencies	2026-12-04T18:11:20.6316303Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+test	Install dependencies	2026-12-04T18:11:20.6460099Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+test	Install dependencies	2026-12-04T18:11:20.6608668Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+test	Install dependencies	2026-12-04T18:11:20.6773905Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+test	Install dependencies	2026-12-04T18:11:20.7010047Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 54.6 MB/s  0:00:00
+test	Install dependencies	2026-12-04T18:11:20.7148673Z Downloading ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (10.6 MB)
+test	Install dependencies	2026-12-04T18:11:20.8170112Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.6/10.6 MB 104.4 MB/s  0:00:00
+test	Install dependencies	2026-12-04T18:11:20.8350116Z Building wheels for collected packages: calculator
+test	Install dependencies	2026-12-04T18:11:20.8357070Z   Building editable for calculator (pyproject.toml): started
+test	Install dependencies	2026-12-04T18:11:21.0198667Z   Building editable for calculator (pyproject.toml): finished with status 'done'
+test	Install dependencies	2026-12-04T18:11:21.0203761Z   Created wheel for calculator: filename=calculator-0.1.0-0.editable-py3-none-any.whl size=1292 sha256=a2c131a045285b2c9083c7e796d770e0396e5e43ef22005bb8323542856223e7
+test	Install dependencies	2026-12-04T18:11:21.0205625Z   Stored in directory: /tmp/pip-ephem-wheel-cache-84szfxu9/wheels/ea/31/ea/dc4f4024c8d3b93ae55ccb337cab3f28414501c1da6b083590
+test	Install dependencies	2026-12-04T18:11:21.0219608Z Successfully built calculator
+test	Install dependencies	2026-12-04T18:11:21.0439467Z Installing collected packages: ruff, pygments, pluggy, packaging, iniconfig, calculator, pytest
+test	Install dependencies	2026-12-04T18:11:21.8164570Z 
+test	Install dependencies	2026-12-04T18:11:21.8174121Z Successfully installed calculator-0.1.0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0 ruff-0.17.6
+test	Lint	2026-12-04T18:11:21.8923293Z ##[group]Run ruff check .
+test	Lint	2026-12-04T18:11:21.8923838Z [36;1mruff check .[0m
+test	Lint	2026-12-04T18:11:21.8954801Z shell: /usr/bin/bash -e {0}
+test	Lint	2026-12-04T18:11:21.8954960Z env:
+test	Lint	2026-12-04T18:11:21.8955134Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+test	Lint	2026-12-04T18:11:21.8955394Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+test	Lint	2026-12-04T18:11:21.8955647Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+test	Lint	2026-12-04T18:11:21.8955870Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+test	Lint	2026-12-04T18:11:21.8956099Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+test	Lint	2026-12-04T18:11:21.8956327Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+test	Lint	2026-12-04T18:11:21.8956538Z ##[endgroup]
+test	Lint	2026-12-04T18:11:21.9064007Z F401 [*] `math.floor` imported but unused
+test	Lint	2026-12-04T18:11:21.9064499Z  --> src/calculator/ops.py:1:18
+test	Lint	2026-12-04T18:11:21.9065034Z   |
+test	Lint	2026-12-04T18:11:21.9065368Z 1 | from math import floor
+test	Lint	2026-12-04T18:11:21.9065875Z   |                  ^^^^^
+test	Lint	2026-12-04T18:11:21.9066237Z help: Remove unused import: `math.floor`
+test	Lint	2026-12-04T18:11:21.9066726Z   |
+test	Lint	2026-12-04T18:11:21.9067031Z   - from math import floor
+test	Lint	2026-12-04T18:11:21.9067366Z 1 |
+test	Lint	2026-12-04T18:11:21.9067704Z   |
+test	Lint	2026-12-04T18:11:21.9067973Z 
+test	Lint	2026-12-04T18:11:21.9068115Z Found 1 error.
+test	Lint	2026-12-04T18:11:21.9068520Z [*] 1 fixable with `--fix`.
+test	Lint	2026-12-04T18:11:21.9079582Z ##[error]Process completed with exit code 1.
+test	Post Run actions/checkout@v4	2026-12-04T18:11:21.9194149Z Post job cleanup.
+test	Post Run actions/checkout@v4	2026-12-04T18:11:21.9778811Z [command]/usr/bin/git version
+test	Post Run actions/checkout@v4	2026-12-04T18:11:21.9817541Z git version 2.56.1
+test	Post Run actions/checkout@v4	2026-12-04T18:11:21.9842647Z Temporarily overriding HOME='/home/runner/work/_temp/2a0fed30-aa44-42f8-bf8c-9aa9d76d0300' before making global git config changes
+test	Post Run actions/checkout@v4	2026-12-04T18:11:21.9843464Z Adding repository directory to the temporary git global config as a safe directory
+test	Post Run actions/checkout@v4	2026-12-04T18:11:21.9846137Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/demo-repo-recovery-agent-target/demo-repo-recovery-agent-target
+test	Post Run actions/checkout@v4	2026-12-04T18:11:21.9884934Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+test	Post Run actions/checkout@v4	2026-12-04T18:11:21.9916893Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+test	Post Run actions/checkout@v4	2026-12-04T18:11:22.0205082Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+test	Post Run actions/checkout@v4	2026-12-04T18:11:22.0229987Z http.https://github.com/.extraheader
+test	Post Run actions/checkout@v4	2026-12-04T18:11:22.0240147Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+test	Post Run actions/checkout@v4	2026-12-04T18:11:22.0273633Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+test	Post Run actions/checkout@v4	2026-12-04T18:11:22.0540289Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+test	Post Run actions/checkout@v4	2026-12-04T18:11:22.0571076Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+test	Complete job	2026-12-04T18:11:22.0935307Z Cleaning up orphan processes
+test	Complete job	2026-12-04T18:11:22.1212271Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
