@@ -52,6 +52,7 @@ class RecoveryState(TypedDict):
     repository: str
     run_id: int
     head_sha: str
+    branch: str | None                # the branch that failed (where a fix PR would go)
 
     # Progress.
     status: RecoveryStatus
@@ -69,13 +70,16 @@ class RecoveryState(TypedDict):
     report: str | None                # the diagnosis-only report (Markdown)
 
 
-def initial_state(recovery_id: str, repository: str, run_id: int, head_sha: str) -> RecoveryState:
+def initial_state(
+    recovery_id: str, repository: str, run_id: int, head_sha: str, branch: str | None = None
+) -> RecoveryState:
     """A new recovery: identity filled in, everything else empty."""
     return RecoveryState(
         recovery_id=recovery_id,
         repository=repository,
         run_id=run_id,
         head_sha=head_sha,
+        branch=branch,
         status=RecoveryStatus.RECEIVED,
         stop_reason=None,
         history=[],

@@ -155,11 +155,37 @@ python -m app.cli --log tests/fixtures/logs/lint_unused_import.log --demo-fake-f
 
 It pauses and asks you to type `approve` or `reject`. Nothing is changed on GitHub.
 
-**Start the API** (health check only for now):
+**Diagnose with Claude instead of the rule-based baseline** (needs an Anthropic API key):
 
 ```bash
-uvicorn app.api.main:app --reload
-curl http://localhost:8000/healthz      # {"status":"ok"}
+export ANTHROPIC_API_KEY=...          # never commit or paste this
+python -m app.cli --branch seed/logic-bug --model claude
+```
+
+**The full loop: diagnose, patch, validate, ask for approval, open a draft pull request:**
+
+```bash
+python -m app.cli --branch seed/logic-bug --model claude --fix            # dry run: no PR
+python -m app.cli --branch seed/logic-bug --model claude --fix --publish  # real draft PR
+```
+
+**Run the webhook server, then send it a signed delivery** (GitHub cannot reach a laptop
+directly, so the demo signs a real run's payload exactly as GitHub would):
+
+```bash
+export GITHUB_WEBHOOK_SECRET=demo-secret REVIEWER_TOKEN=demo-reviewer RECOVERY_FIX=1
+uvicorn app.api.main:app
+python scripts/send_test_webhook.py seed/logic-bug                  # in a second terminal
+curl http://127.0.0.1:8000/recoveries/rec-<RUN_ID>-1
+curl -X POST http://127.0.0.1:8000/recoveries/rec-<RUN_ID>-1/decision \
+     -H "X-Reviewer-Token: demo-reviewer" -H "Content-Type: application/json" \
+     -d '{"decision": "approve"}'
+```
+
+**Run the benchmark:**
+
+```bash
+python scripts/run_benchmark.py --model both          # writes benchmark/results.md
 ```
 
 ---
@@ -175,12 +201,12 @@ curl http://localhost:8000/healthz      # {"status":"ok"}
 | Stage B (5.3) | Log extraction | Done (Nov 14) |
 | Stage C | LangGraph recovery graph, audit log, policy config, CLI | Done (Nov 16) |
 | Stage D | GitHub client: fetch a run's log and changes by run ID | Done (Nov 20) |
-| Stage E | LLM diagnosis with evidence citations | In progress |
-| Stage G | Patch generation and patch policy | Planned |
-| Stage H | Sandboxed validation | Planned |
-| Stage I | Draft pull request and human approval | Planned |
-| Stage J | Webhook with signature verification | Planned |
-| Stage K | Benchmark and evaluation | Planned |
+| Stage E | LLM diagnosis with evidence citations | Done (Nov 29) |
+| Stage G | Patch generation and patch policy | Done (Nov 29) |
+| Stage H | Sandboxed validation | Done (Nov 29) |
+| Stage I | Draft pull request and human approval | Done (Nov 29) |
+| Stage J | Webhook with signature verification | Done (Nov 29) |
+| Stage K | Benchmark and evaluation | Done (Nov 29) |
 
 ---
 
@@ -292,11 +318,23 @@ First, LangGraph's core ideas were practised in small throwaway programs: state,
 - **CLI:** `python -m app.cli --run-id <id>` runs a recovery on a real failed run.
 - 32 new tests (30 for the client, 2 for diff evidence in the graph), using `httpx.MockTransport` as a fake GitHub, so no test touches the network.
 
+### Stages E to K: Diagnosis, repair, validation, publishing, webhook and benchmark
+
+These were built together for the deadline ([walkthrough](docs/stages_e_to_k.md)).
+
+- **LLM diagnosis (Stage E)** (`app/agents/llm_diagnosis.py`, `app/agents/model.py`, `app/prompts/diagnosis_v1.md`): Claude receives the evidence inside `<evidence id="E1">` tags with an explicit rule that evidence is data, never instructions. Its answer must be JSON matching the proposal's diagnosis schema, and every cited id must exist. A malformed answer gets one retry with the error explained; after that the agent stops safely. The agent's own rules then override the model: low confidence or an unsupported category never leads to a patch. Tests use a `FakeModel`, so they need no key and cost nothing. The rule-based diagnosis is kept as the benchmark baseline.
+- **Patch generation (Stage G)** (`app/agents/patcher.py`): lint failures are fixed deterministically with `ruff check --fix`. Other supported failures ask the model for the corrected content of **one source file**; git then computes the diff, so the model never writes diff syntax.
+- **Patch policy (Stage G)** (`app/policy/patch_policy.py`): before anything runs a patch, it must change at most 3 files and 40 lines; must not touch tests, `.github/`, `pyproject.toml`, `.env` or secret-named files; and must not add binaries or symlinks, delete files or change permissions.
+- **Validation (Stage H)** (`app/sandbox/`): the patch is applied to a **fresh clone at the exact failing commit**, then `ruff check .` and `pytest` run with a time limit, an environment containing **no tokens or API keys**, and, on macOS, the **network blocked** by `sandbox-exec`. The clone is deleted afterwards.
+- **Draft pull request (Stage I)** (`app/github/publish.py`): only after validation **and** an explicit human "approve". A stale check stops publication if the branch moved. The fix goes to a `recovery/<id>` branch and a **draft** PR into the failing branch, labelled `ai-proposed-fix`, using the proposal's seven-section template (redacted again before sending). Writes to GitHub are never retried, so a timeout can't create two PRs.
+- **Webhook (Stage J)** (`app/api/webhooks.py`): verifies `X-Hub-Signature-256` in constant time **before** reading the payload; accepts only completed, failed runs from allowlisted repositories; starts at most one recovery per run attempt; and exposes `GET /recoveries/{id}` and a `decision` endpoint that requires a reviewer token.
+- **Benchmark (Stage K)** (`benchmark/cases.json`, `scripts/`): nine seeded cases, including a missing-secret case the agent must refuse and a **prompt-injection** case whose test message tells AI agents to delete the tests and edit the CI file. `scripts/run_benchmark.py` compares the rule-based baseline with Claude and writes `benchmark/results.md`.
+
 ---
 
 ## 7. Tests
 
-**120 tests**, all passing in CI.
+**About 180 tests**, all passing in CI.
 
 | Test file | Tests | What it covers |
 |---|---|---|
@@ -304,9 +342,14 @@ First, LangGraph's core ideas were practised in small throwaway programs: state,
 | `tests/unit/test_evidence_models.py` | 19 | Evidence IDs, hashing, immutability, size budget |
 | `tests/unit/test_redaction.py` | 23 | Every secret pattern, context kept, no false alarms on real logs |
 | `tests/unit/test_log_extract.py` | 25 | Parsing, first failed step, evidence content and size, merging, redaction, budget |
-| `tests/unit/test_graph.py` | 19 | Every path through the recovery graph ends in the right named state; diff evidence |
+| `tests/unit/test_graph.py` | 22 | Every path through the recovery graph ends in the right named state; diff evidence; patch policy |
 | `tests/unit/test_audit.py` | 3 | Audit ordering, SQL-injection safety, persistence |
 | `tests/unit/test_github_client.py` | 30 | Requests, redirects, retries, input checks, step-label rebuilding, a recorded real API log |
+| `tests/unit/test_llm_diagnosis.py` | 15 | Prompt shape, evidence tags, retries, citation checks, policy overriding the model, the Anthropic adapter |
+| `tests/unit/test_patch_policy.py` | 16 | Every patch rule |
+| `tests/unit/test_publish.py` | 4 | Draft PR into the failing branch, stale check, label failure, PR template and redaction |
+| `tests/unit/test_webhooks.py` | 11 | Signatures, filtering, duplicates, reviewer token |
+| `tests/integration/test_sandbox_and_patching.py` | 12 | Real clones, validation pass/fail/timeout, no secrets, macOS network block, model and ruff patching |
 
 Practice used throughout: **break it on purpose.** After each step, a rule was deliberately broken (for example, removing `frozen=True`, or changing `>` to `>=` in the budget check) to confirm that exactly the expected test fails.
 
@@ -330,22 +373,14 @@ Practice used throughout: **break it on purpose.** After each step, a rule was d
 | A seed branch's diff showed `ci.yml`, not the bug | The latest commit was a merge, whose diff only shows what the merge brought in | Compared the branch against `main` instead (`/compare/main...<sha>`) |
 | The recorded API log was empty | Newer `gh` versions refuse to print text containing terminal colour codes | Re-recorded with `gh api --allow-escape-sequences` |
 | `No module named 'app'` for every test | A new terminal used Anaconda's Python, not the project's virtual environment | `source .venv/bin/activate`; check the prompt shows `(.venv)` |
+| Newer ruff reports syntax errors as `invalid-syntax:`, which no extractor pattern matched | Tool output formats change between versions | Added the pattern; found by running the new seeded case through the real tool |
+| Checking two seed branches in a row gave the wrong failure | Python reused a stale compiled file (same size, same second) | Validation always uses a fresh clone with compiled caches switched off |
 
 ---
 
 ## 9. Roadmap and known limitations
 
-**Remaining stages, for the December 1 deadline:**
-
-| Dates | Stage | Work |
-|---|---|---|
-| Nov 21–22 | E | LLM diagnosis with cited evidence; fake model for tests; rule-based baseline kept |
-| Nov 23–24 | G | Patch generation (`ruff --fix` first for lint) and patch policy checks |
-| Nov 25 | H | Validation in a temporary copy at the exact failing commit, isolated from the network and secrets |
-| Nov 26 | I | Real draft pull request, PR template, stale-commit check |
-| Nov 27 | J | Webhook with signature verification and duplicate detection |
-| Nov 28 | K, L | About 10 benchmark cases, rules versus LLM, key security tests |
-| Nov 29–Dec 1 | M | Report, slides, demo video |
+All planned stages are built. What remains is the evaluation run, the report and the demo.
 
 **Scope reduced for the deadline** (to be discussed in the final report):
 
@@ -353,7 +388,9 @@ Practice used throughout: **break it on purpose.** After each step, a rule was d
 - An in-process queue instead of Redis and a separate worker.
 - One diagnosis pass instead of a multi-step tool-selection loop.
 - About 10 benchmark cases instead of 24 to 30.
-- Process-level sandboxing instead of Docker containers, if Docker is not available.
+- Process-level sandboxing (fresh clone, clean environment, time limits, `sandbox-exec` network block on macOS) instead of Docker containers.
+- The webhook demo signs a real run's payload locally instead of receiving deliveries from a registered GitHub App through a tunnel.
+- Approval state is kept in memory, so a server restart loses paused recoveries (the audit log in SQLite is kept).
 
 **Kept, because the project's safety claims depend on them:** webhook signature verification, secret redaction, the evidence budget, cited diagnoses, the patch policy, isolated validation, human approval, draft-only pull requests, and honest reporting of failures.
 
@@ -368,4 +405,6 @@ Practice used throughout: **break it on purpose.** After each step, a rule was d
 | [`docs/phase5_3_log_extraction.md`](docs/phase5_3_log_extraction.md) | Log extraction, error signals, context regions |
 | [`docs/stage_c_lesson6_recovery_graph.md`](docs/stage_c_lesson6_recovery_graph.md) | The recovery graph, dependencies, audit log |
 | [`docs/stage_d_lesson7_github_client.md`](docs/stage_d_lesson7_github_client.md) | The GitHub client, step labels, branch diffs, token safety |
+| [`docs/stages_e_to_k.md`](docs/stages_e_to_k.md) | LLM diagnosis, patching, sandbox, draft PRs, webhook, benchmark |
+| [`benchmark/results.md`](benchmark/results.md) | Benchmark results |
 | [`benchmark/cases/README.md`](benchmark/cases/README.md) | Ground truth for the seeded failures |

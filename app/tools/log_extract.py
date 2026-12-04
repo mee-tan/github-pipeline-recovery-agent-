@@ -30,6 +30,7 @@ ERROR_SIGNALS: tuple[re.Pattern[str], ...] = (
     re.compile(r"^##\[error\]"),                           # GitHub's own error marker
     re.compile(r"^[A-Z]{1,4}\d{3,4} "),                     # ruff rule codes: F401, I001, E501
     re.compile(r"^Found \d+ errors?"),                      # ruff summary
+    re.compile(r"^invalid-syntax:"),                         # newer ruff: a parse error
     re.compile(r"^E\s"),                                    # pytest explanation lines
     re.compile(r"^>\s"),                                    # pytest: the line that failed
     re.compile(r"\b(FAILED|ERROR)\b"),                      # pytest: FAILED x, ERROR collecting x

@@ -30,6 +30,7 @@ from app.models.evidence import (
 )
 from app.models.recovery import TERMINAL_STATUSES, RecoveryState, RecoveryStatus
 from app.policy.config import MAX_DIFF_CHARS_PER_FILE, MAX_EVIDENCE_CHARS
+from app.policy.patch_policy import check_patch
 from app.policy.redaction import redact
 from app.storage.audit import AuditLog
 from app.tools.log_extract import extract_failure
@@ -134,6 +135,11 @@ def generate_patch(state: RecoveryState, deps: Dependencies) -> dict[str, Any]:
     update: dict[str, Any] = {"status": RecoveryStatus.PATCHING, "patch": patch}
     if not patch:
         update["stop_reason"] = "no_patch_generated"
+        return update
+    # The patch policy runs BEFORE anything executes the patch (Stage G).
+    violations = check_patch(patch)
+    if violations:
+        update["stop_reason"] = "patch_policy: " + "; ".join(violations)
     return update
 
 

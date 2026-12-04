@@ -32,9 +32,15 @@ def _result(graph, recovery_id: str) -> RunResult:
 
 
 def start_recovery(
-    graph, *, recovery_id: str, repository: str, run_id: int, head_sha: str
+    graph,
+    *,
+    recovery_id: str,
+    repository: str,
+    run_id: int,
+    head_sha: str,
+    branch: str | None = None,
 ) -> RunResult:
-    state = initial_state(recovery_id, repository, run_id, head_sha)
+    state = initial_state(recovery_id, repository, run_id, head_sha, branch)
     graph.invoke(state, _config(recovery_id))
     return _result(graph, recovery_id)
 

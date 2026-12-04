@@ -18,6 +18,16 @@ REPO = "mee-tan/demo-repo-recovery-agent-target"
 SHA = "a" * 40
 
 
+GOOD_PATCH = (
+    "diff --git a/src/calculator/ops.py b/src/calculator/ops.py\n"
+    "--- a/src/calculator/ops.py\n"
+    "+++ b/src/calculator/ops.py\n"
+    "@@ -1,2 +1 @@\n"
+    "-import os\n"
+    " # Addition of two numbers\n"
+)
+
+
 def log_reader(name: str):
     return lambda repo, run_id: (FIXTURES / f"{name}.log").read_text(encoding="utf-8")
 
@@ -26,7 +36,7 @@ def full_deps(name: str = "lint_unused_import", **overrides) -> Dependencies:
     """Dependencies where every stage succeeds, unless a test overrides one."""
     deps = Dependencies(
         fetch_log=log_reader(name),
-        generate_patch=lambda state: "--- a/src/calculator/ops.py\n+++ b/src/calculator/ops.py",
+        generate_patch=lambda state: GOOD_PATCH,
         validate_patch=lambda state, patch: {"passed": True, "reason": "fake pass"},
         publish=lambda state: "https://github.com/example/pull/1",
         audit=AuditLog(),
@@ -64,7 +74,7 @@ def test_graph_pauses_before_publishing():
     result = run(full_deps())  # no decision given
     assert result.waiting_for_approval is True
     assert result.status == RecoveryStatus.AWAITING_APPROVAL
-    assert result.question["patch"].startswith("--- a/src/calculator/ops.py")
+    assert result.question["patch"] == GOOD_PATCH
     assert result.state["pr_url"] is None  # nothing published while waiting
 
 
@@ -214,3 +224,34 @@ def test_a_failing_diff_download_does_not_stop_the_recovery():
     result = run(full_deps(fetch_diff=broken), decision="approve")
     assert result.status == RecoveryStatus.DRAFT_PR_CREATED
     assert [item["source"] for item in result.state["evidence"]["items"]] == ["log"] * 3
+
+
+# ---------- patch policy inside the graph (Stage G) ----------
+
+def test_a_patch_that_edits_tests_never_reaches_validation():
+    bad = GOOD_PATCH.replace("src/calculator/ops.py", "tests/test_ops.py")
+    validated = []
+    deps = full_deps(
+        generate_patch=lambda state: bad,
+        validate_patch=lambda state, patch: validated.append(patch) or {"passed": True},
+    )
+    result = run(deps, decision="approve")
+    assert result.status == RecoveryStatus.DIAGNOSIS_ONLY
+    assert result.state["stop_reason"].startswith("patch_policy: edits a test file")
+    assert validated == []  # the forbidden patch was never executed
+
+
+def test_a_patch_that_touches_ci_config_is_refused():
+    bad = GOOD_PATCH.replace("src/calculator/ops.py", ".github/workflows/ci.yml")
+    result = run(full_deps(generate_patch=lambda state: bad), decision="approve")
+    assert "touches a protected path: .github/workflows/ci.yml" in result.state["stop_reason"]
+    assert result.state["pr_url"] is None
+
+
+def test_the_branch_is_kept_in_the_state():
+    graph = build_graph(full_deps())
+    result = start_recovery(
+        graph, recovery_id="rec-b", repository=REPO, run_id=7, head_sha=SHA,
+        branch="seed/logic-bug",
+    )
+    assert result.state["branch"] == "seed/logic-bug"

@@ -9,3 +9,5 @@ htmlcov/
 .coverage
 *.egg-info/
 scratch/
+._*
+.DS_Store

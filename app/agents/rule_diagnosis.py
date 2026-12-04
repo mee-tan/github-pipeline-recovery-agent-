@@ -18,10 +18,11 @@ def rule_based_diagnose(extract: dict[str, Any], bundle: EvidenceBundle) -> dict
     text = "\n".join(item.text for item in bundle.items)
     cited = [item.excerpt_id for item in bundle.items]
 
-    if extract.get("failed_step") == "Lint" and RUFF_CODE.search(text):
+    if re.search(r"\b(ImportError|ModuleNotFoundError|SyntaxError)\b|^invalid-syntax:", text,
+                 re.MULTILINE):
+        category, confidence, cause = "syntax", 0.8, "code could not be parsed or imported"
+    elif extract.get("failed_step") == "Lint" and RUFF_CODE.search(text):
         category, confidence, cause = "lint", 0.9, "ruff reported rule violations"
-    elif re.search(r"\b(ImportError|ModuleNotFoundError|SyntaxError)\b", text):
-        category, confidence, cause = "syntax", 0.8, "a module or name could not be imported"
     elif re.search(r"\bAssertionError\b|^E\s+assert ", text, re.MULTILINE):
         category, confidence, cause = "unit_test", 0.75, "a test assertion failed"
     else:

@@ -4,6 +4,7 @@ Read-only. Authenticates with a token passed in by the caller (for development,
 `gh auth token`; for the demo, a fine-grained token with read access to one repo).
 """
 
+import base64
 import re
 import time
 from collections.abc import Callable
@@ -55,6 +56,23 @@ class GitHubClient:
             return response
         raise AssertionError("unreachable")
 
+    def _write(self, method: str, path: str, body: dict[str, Any]) -> httpx.Response:
+        """POST/PUT/PATCH. Never retried: retrying "create a pull request" after a
+        timeout could create two pull requests."""
+        response = self._http.request(method, path, json=body, headers=self._headers)
+        if response.status_code >= 400:
+            detail = response.text[:300]
+            raise GitHubError(
+                response.status_code, f"{method} {path} -> {response.status_code}: {detail}"
+            )
+        return response
+
+    @staticmethod
+    def _branch(name: str) -> str:
+        if not re.fullmatch(r"[\w./-]+", name) or ".." in name:
+            raise ValueError(f"invalid branch name: {name!r}")
+        return name
+
     @staticmethod
     def _repo(repository: str) -> str:
         # Refuse anything that isn't exactly "owner/name", so a crafted value can't
@@ -87,6 +105,62 @@ class GitHubClient:
                 raise ValueError(f"invalid ref: {ref!r}")
         path = f"/repos/{self._repo(repository)}/compare/{base}...{head}"
         return self._get(path).json().get("files", [])
+
+    def get_latest_run(self, repository: str, branch: str) -> dict[str, Any] | None:
+        path = f"/repos/{self._repo(repository)}/actions/runs"
+        params = {"branch": self._branch(branch), "per_page": 1}
+        runs = self._get(path, params=params).json().get("workflow_runs", [])
+        return runs[0] if runs else None
+
+    # ---------- writes (Stage I): used only after validation and human approval ----------
+
+    def get_branch_sha(self, repository: str, branch: str) -> str:
+        path = f"/repos/{self._repo(repository)}/git/ref/heads/{self._branch(branch)}"
+        return self._get(path).json()["object"]["sha"]
+
+    def create_branch(self, repository: str, branch: str, sha: str) -> None:
+        body = {"ref": f"refs/heads/{self._branch(branch)}", "sha": sha}
+        self._write("POST", f"/repos/{self._repo(repository)}/git/refs", body)
+
+    def get_file_sha(self, repository: str, path: str, ref: str) -> str | None:
+        try:
+            response = self._get(
+                f"/repos/{self._repo(repository)}/contents/{path}", {"ref": self._branch(ref)}
+            )
+        except GitHubError as exc:
+            if exc.status == 404:
+                return None
+            raise
+        return response.json()["sha"]
+
+    def put_file(
+        self, repository: str, path: str, content: bytes, message: str, branch: str,
+        sha: str | None,
+    ) -> None:
+        body: dict[str, Any] = {
+            "message": message,
+            "content": base64.b64encode(content).decode("ascii"),
+            "branch": self._branch(branch),
+        }
+        if sha:
+            body["sha"] = sha
+        self._write("PUT", f"/repos/{self._repo(repository)}/contents/{path}", body)
+
+    def create_pull(
+        self, repository: str, title: str, head: str, base: str, body: str
+    ) -> dict[str, Any]:
+        payload = {
+            "title": title,
+            "head": self._branch(head),
+            "base": self._branch(base),
+            "body": body,
+            "draft": True,  # always a draft: a human must decide
+        }
+        return self._write("POST", f"/repos/{self._repo(repository)}/pulls", payload).json()
+
+    def add_labels(self, repository: str, number: int, labels: list[str]) -> None:
+        path = f"/repos/{self._repo(repository)}/issues/{int(number)}/labels"
+        self._write("POST", path, {"labels": labels})
 
 
 # ---------- turning API answers into what the graph needs ----------
